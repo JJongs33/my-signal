@@ -181,8 +181,13 @@ def daily_info(sc, prev=None):
         nxt = idx[k + 1] if k + 1 < len(idx) else None
         if (nxt is not None and nxt.weekday() == 1) or (nxt is None and idx[k].weekday() == 0):
             tue += 1
+    pz = None                                   # for a HOLD day: was the last non-HOLD zone SELL or BUY?
+    for st in states[::-1]:
+        if st in ("SELL", "BUY"):
+            pz = st
+            break
     return {"state": cur, "asof": str(asof.date()), "run_days": run_days, "year_runs": year_runs, "year_days": year_days,
-            "tue_trades": tue}, (kind, prev_state)
+            "tue_trades": tue, "prior_zone": pz}, (kind, prev_state)
 
 
 def alert_message(d, kind, prev_state):
